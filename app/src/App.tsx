@@ -6,6 +6,8 @@ import { Segmented, Switch } from './components/Controls';
 import { AssumptionsPanel, DecisionsPanel, QuickPanel, type Update } from './components/Panels';
 import { compactEuro, euro, num, percent, signedEuro } from './format';
 import { clearSavedInput, EVENT_LABEL, initialInput, loadInput, saveInput } from './scenario';
+import { ScenarioPresets } from './ScenarioPresets';
+import type { ScenarioPreset } from './presets';
 import { useSimulation } from './useSimulation';
 import { useMediaQuery } from './useMediaQuery';
 
@@ -49,6 +51,10 @@ export default function App() {
   }, []);
 
   const reset = () => { clearSavedInput(); setInput(initialInput()); sim.unpin(); };
+  const loadPreset = (preset: ScenarioPreset) => {
+    sim.pin();
+    setInput(preset.createInput());
+  };
 
   const result = sim.result;
   const bands = useMemo(() => (result ? bandsOf(result, view) : null), [result, view]);
@@ -117,6 +123,7 @@ export default function App() {
 
         <aside className="space-y-4 px-4 pt-3 pb-8 lg:order-1 lg:px-0 lg:pt-6">
           {!wide && result && <Kpis result={result} />}
+          <ScenarioPresets onSelect={loadPreset} />
           {(wide || tab === 'quick') && <QuickPanel input={input} update={update} />}
           {(wide || tab === 'decisions') && <DecisionsPanel input={input} update={update} />}
           {(wide || tab === 'assumptions') && <AssumptionsPanel input={input} update={update} />}
